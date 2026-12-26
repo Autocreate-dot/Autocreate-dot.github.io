@@ -11,27 +11,29 @@
 </head>
 <body>
 <h1>Privacy Policy</h1>
-<p><strong>IBPEMS Email Management</strong> &middot; Effective December 12, 2026</p>
+<p><strong>IBPEMS Email Management</strong> &middot; Effective December 26, 2026</p>
 
 <p>IBPEMS is a private tool used only by people its operator has personally set up. This page explains what data it uses and how.</p>
 
 <h2>Data the app accesses</h2>
 <ul>
- <li><strong>Gmail:</strong> the user's email messages (sender, recipients, subject, date and content), Gmail labels and drafts. The app reads new messages, applies its own labels, and creates reply drafts. It never sends a reply or any email to anyone else; the only emails it sends go to the user themself (a daily list of waiting drafts and problem alerts). It never deletes email.</li>
+ <li><strong>Gmail:</strong> the user's email messages (sender, recipients, subject, date and content), Gmail labels and drafts. The app reads new messages, applies its own labels, and creates reply drafts. When it writes a draft, it also reads a few of the user's recent sent replies, to match how they write. It never sends a reply or any email to anyone else; the only emails it sends go to the user themself (up to three summaries a day, alerts for urgent email, and problem alerts). It never deletes email.</li>
+ <li><strong>Telegram (only if set up for the user):</strong> if a problem or urgent alert cannot be emailed, the app may send the user a short fixed warning through Telegram. It contains no email content, sender or subject.</li>
  <li><strong>Google Sheets:</strong> the user's own IBPEMS spreadsheet, where it writes one row per email (for example: date, sender, subject, category, a short summary).</li>
 </ul>
 
 <h2>How the data is used</h2>
 <ul>
  <li>Only to sort, label, summarize and draft replies for the user's own email, for that same user.</li>
- <li>To decide a category or write a summary or draft, parts of an email may be sent to Anthropic's Claude AI service through its API. Anthropic processes this data to return a result and, under its commercial terms, does not use API data to train its models.</li>
+ <li>To decide a category or write a summary or draft, parts of an email, and for drafts a few of the user's recent sent replies, may be sent to Anthropic's Claude AI service through its API. Anthropic processes this data to return a result and, under its commercial terms, does not use API data to train its models.</li>
  <li>Full account numbers are never stored; at most the last four digits.</li>
 </ul>
 
 <h2>Where the data is kept</h2>
 <ul>
  <li>Results are stored in the user's own Google Sheet and Gmail account.</li>
- <li>The automation runs on a private computer controlled by the operator. Its run history is kept only temporarily for troubleshooting and is deleted automatically.</li>
+ <li>The automation runs on a private computer controlled by the operator. When a run fails, its record can include email content; it is kept for about 14 days for troubleshooting, then deleted automatically.</li>
+ <li>A daily backup, which can include those failed-run records, is saved to the operator's private iCloud account. Only the last seven backups are kept.</li>
 </ul>
 
 <h2>Sharing</h2>
