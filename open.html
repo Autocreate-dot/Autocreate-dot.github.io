@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open email</title>
+<style>
+body{margin:0;padding:48px 24px;font-family:-apple-system,Arial,sans-serif;font-size:17px;line-height:1.5;color:#111827;text-align:center}
+a{display:block;max-width:320px;margin:20px auto;padding:14px;border-radius:10px;background:#1a56db;color:#fff;text-decoration:none;font-weight:bold}
+a.second{background:none;color:#1a56db;font-weight:normal}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<p id="say">This link is not complete. Go back to your Sheet and tap it again.</p>
+<p id="find" hidden>From: <b id="from"></b><br>Subject: <b id="subject"></b></p>
+<a id="app" hidden>Open in Gmail</a>
+<script>
+// Opens one email from a link in the owner's Sheet: #authuser=<owner>&t=<conversation id>&m=<email id>&c=1&f=<sender>&s=<subject>.
+// c=1 means the app can surely find the conversation. Without it (the owner may have started it, which gives it another kind of id)
+// the iPhone is never sent to a guess: the page says what to look for. Gmail's web links do not work on the iPhone, so none is offered there.
+// Everything after # stays on the device: it is never sent to this site. Only Gmail can be opened from here.
+function targets(hash) {
+  var q = new URLSearchParams(String(hash || '').replace(/^#/, '')), who = q.get('authuser') || '', t = q.get('t') || '', m = q.get('m') || '';
+  if (q.getAll('authuser').length !== 1 || !/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(who) || !/^[0-9a-f]{14,16}$/.test(t) || !/^[0-9a-f]{14,16}$/.test(m)) return null;
+  // The app wants the conversation id as a decimal number; BigInt, because a plain number would lose its last digits.
+  var text = function (k) { return (q.get(k) || '').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g, '').slice(0, 150); };
+  return { sure: q.getAll('c').length === 1 && q.get('c') === '1', from: text('f'), subject: text('s'), app: 'googlegmail://conversation/?conversationID=thread-f:' + BigInt('0x' + t) + '&account=' + encodeURIComponent(who),
+    web: 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(who) + '#all/' + m };
+}
+function onApple(n) { return /iPhone|iPad|iPod/.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1); }
+function start() {
+  var x = targets(location.hash), by = function (i) { return document.getElementById(i); };
+  by('app').hidden = by('find').hidden = true;
+  if (!x) { by('say').textContent = 'This link is not complete. Go back to your Sheet and tap it again.'; return; }
+  if (!onApple(navigator)) { by('say').textContent = 'Opening your email.'; location.replace(x.web); return; }
+  by('from').textContent = x.from || 'not known'; by('subject').textContent = x.subject || '(no subject)';
+  by('find').hidden = by('app').hidden = false;
+  if (!x.sure) { by('app').href = 'googlegmail://'; by('say').textContent = 'Gmail on the iPhone may not open this conversation by itself. Open Gmail (it may show an email you had open before) and search for:'; return; }
+  by('app').href = x.app; by('say').textContent = 'Opening your email in Gmail. If Gmail shows nothing, or an email you had open before, search Gmail for:'; location.href = x.app;
+}
+window.addEventListener('hashchange', start);
+start();
+</script>
+</body>
+</html>
